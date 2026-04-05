@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delta Paintball | Katılım Onay</title>
+    <style>
+        :root { --primary: #ff4500; --bg: #0d0d0d; --card: #1a1a1a; --text: #eee; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px; margin: 0; }
+        .box { width: 100%; max-width: 400px; background: var(--card); padding: 25px; border-radius: 12px; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .header { border-left: 4px solid var(--primary); padding-left: 15px; margin-bottom: 25px; }
+        h1 { font-size: 1.2rem; margin: 0; text-transform: uppercase; }
+        .info { color: var(--primary); font-weight: bold; margin-top: 5px; font-size: 0.9rem; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; background: #252525; border: 1px solid #444; border-radius: 6px; color: #fff; box-sizing: border-box; outline: none; }
+        button { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .list-header { display: flex; justify-content: space-between; margin: 25px 0 10px; font-size: 0.8rem; color: #777; text-transform: uppercase; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { background: #222; padding: 12px; margin-bottom: 8px; border-radius: 6px; display: flex; align-items: center; border: 1px solid #333; font-size: 0.9rem; }
+        li::before { content: "✓"; color: var(--primary); margin-right: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <div class="header">
+        <h1>Delta Paintball Operasyonu</h1>
+        <div class="info">Ücret: Kişibaşı 450 TL</div>
+        <div style="font-size: 0.8rem; color: #888;">Yer: @deltapaintball01</div>
+    </div>
+    <input type="text" id="name" placeholder="AD SOYAD" autocomplete="off">
+    <select id="status">
+        <option value="gelen">Katılıyorum</option>
+        <option value="gelmeyen">Katılmıyorum</option>
+    </select>
+    <button onclick="save()">Listeyi Güncelle</button>
+    <div class="list-header">
+        <span>Onaylanan Kadro</span>
+        <span id="count">0 Kişi</span>
+    </div>
+    <ul id="list"></ul>
+</div>
+<script>
+    const API_URL = 'https://kvdb.io/4f9hY8jWzTqR2p5n9m/delta_paintball_final';
+    async function save() {
+        const name = document.getElementById('name').value.trim().toUpperCase();
+        const status = document.getElementById('status').value;
+        if(!name) return alert("İsim yaz!");
+        let currentData = await getData();
+        if(status === 'gelen') { if(!currentData.includes(name)) currentData.push(name); }
+        else { currentData = currentData.filter(n => n !== name); }
+        await fetch(API_URL, { method: 'POST', body: JSON.stringify(currentData) });
+        document.getElementById('name').value = "";
+        updateUI();
+    }
+    async function getData() { try { const res = await fetch(API_URL); return await res.json() || []; } catch { return []; } }
+    async function updateUI() {
+        const data = await getData();
+        const list = document.getElementById('list');
+        list.innerHTML = "";
+        data.forEach(n => { const li = document.createElement('li'); li.textContent = n; list.appendChild(li); });
+        document.getElementById('count').textContent = data.length + " Kişi";
+    }
+    updateUI();
+    setInterval(updateUI, 5000);
+</script>
+</body>
+</html>
